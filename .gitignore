@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.py[cod]
+
+# Virtual Environment
+.venv/
+venv/
+env/
+
+# Environment dan credentials
+.env
+.streamlit/secrets.toml
+
+# Dataset penelitian
+*.xlsx
+*.xls
+*.csv
+
+# Database lokal
+*.db
+*.sqlite
+*.sqlite3
+
+# Mac
+.DS_Store
+
+# Editor
+.vscode/
+.idea/
+
+# Seluruh data penelitian
+data/
+
+# File sistem macOS
+.DS_Store
