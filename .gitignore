@@ -33,3 +33,8 @@ data/
 
 # File sistem macOS
 .DS_Store
+
+# Izinkan CSV cache untuk fallback Streamlit Cloud
+!data/
+!data/cache/
+!data/cache/*.csv

@@ -4,6 +4,11 @@ from pathlib import Path
 
 import streamlit as st
 
+from utils import load_dashboard_data
+
+# MENGAMBIL DATA DASHBOARD
+df = load_dashboard_data()
+
 # KONFIGURASI APLIKASI
 st.set_page_config(
     page_title="Executive Visual Dashboard - Tabungan NOW",
