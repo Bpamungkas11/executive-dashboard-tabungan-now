@@ -3,13 +3,21 @@ import hmac
 import secrets
 import os
 from pathlib import Path
+
 import mysql.connector
 import pandas as pd
 from dotenv import load_dotenv
 
+
+# ==================================================
 # KONFIGURASI DATABASE
+# ==================================================
+
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 load_dotenv(PROJECT_ROOT / ".env")
+
+# Folder penyimpanan CSV cache
+CSV_CACHE_DIR = PROJECT_ROOT / "data" / "cache"
 
 
 def get_connection():
@@ -19,19 +27,104 @@ def get_connection():
         database=os.getenv("DB_NAME"),
         user=os.getenv("DB_USER"),
         password=os.getenv("DB_PASSWORD", ""),
+        connection_timeout=5,
     )
 
 
-def read_query(query, params=None):
-    connection = get_connection()
+# ==================================================
+# LOAD DASHBOARD DATA - MYSQL & CSV FALLBACK
+# ==================================================
+
+def load_dashboard_data(
+    query="SELECT * FROM fact_pembukaan;",
+    params=None
+):
+    """
+    Mengambil data dari MySQL dan menyimpannya ke CSV cache.
+
+    Jika koneksi MySQL gagal, sistem akan menggunakan
+    CSV cache terakhir yang tersedia untuk query tersebut.
+    """
+
+    # Membuat identitas cache berdasarkan query dan parameter
+    query_key = hashlib.sha256(
+        (query + repr(params)).encode("utf-8")
+    ).hexdigest()[:16]
+
+    # Lokasi file CSV cache
+    CSV_CACHE_DIR.mkdir(parents=True, exist_ok=True)
+
+    csv_path = CSV_CACHE_DIR / f"dashboard_{query_key}.csv"
+
+    connection = None
 
     try:
-        return pd.read_sql(query, connection, params=params)
-    finally:
-        connection.close()
+        # Menghubungkan ke MySQL
+        connection = get_connection()
 
+        # Mengambil data dari MySQL
+        df = pd.read_sql(
+            query,
+            connection,
+            params=params
+        )
+
+    except Exception as db_error:
+
+        # Jika MySQL gagal, periksa ketersediaan CSV cache
+        if csv_path.exists():
+            try:
+                return pd.read_csv(csv_path)
+            except Exception as csv_error:
+                raise RuntimeError(
+                    "Koneksi MySQL gagal dan CSV cache "
+                    "tidak dapat dibaca."
+                ) from csv_error
+
+        raise ConnectionError(
+            "Koneksi MySQL gagal dan CSV cache "
+            "belum tersedia untuk query ini."
+        ) from db_error
+
+    finally:
+        # Menutup koneksi MySQL
+        if connection is not None:
+            connection.close()
+
+    # Menyimpan data terbaru ke CSV cache
+    try:
+        df.to_csv(
+            csv_path,
+            index=False,
+            encoding="utf-8-sig"
+        )
+    except Exception:
+        # Data MySQL tetap dikembalikan meskipun
+        # proses penyimpanan CSV mengalami kegagalan.
+        pass
+
+    return df
+
+
+# ==================================================
+# READ QUERY
+# ==================================================
+
+def read_query(query, params=None):
+    """
+    Menjalankan query dengan mekanisme:
+    MySQL sebagai sumber utama dan CSV sebagai fallback.
+    """
+
+    return load_dashboard_data(query, params)
+
+
+# ==================================================
 # FILTER OPTIONS
+# ==================================================
+
 def get_filter_options():
+
     query = """
         SELECT
             MIN(Tanggal) AS tanggal_awal,
@@ -51,8 +144,13 @@ def get_filter_options():
 
     return date_data, campaign_data
 
+
+# ==================================================
 # CAMPAIGN SUMMARY
+# ==================================================
+
 def get_campaign_summary():
+
     query = """
         SELECT
             c.Nama_Campaign,
@@ -66,8 +164,13 @@ def get_campaign_summary():
 
     return read_query(query)
 
+
+# ==================================================
 # CHANNEL SUMMARY
+# ==================================================
+
 def get_channel_summary():
+
     query = """
         SELECT
             m.Nama_Media,
@@ -81,8 +184,13 @@ def get_channel_summary():
 
     return read_query(query)
 
+
+# ==================================================
 # MONITORING DATA
+# ==================================================
+
 def get_monitoring_data():
+
     query = """
         SELECT
             d.Tanggal,
@@ -102,8 +210,13 @@ def get_monitoring_data():
 
     return read_query(query)
 
+
+# ==================================================
 # CLUSTERING DATA
+# ==================================================
+
 def get_campaign_clustering_data():
+
     query = """
         SELECT
             c.Campaign_ID,
@@ -143,13 +256,18 @@ def get_campaign_clustering_data():
 
     return read_query(query)
 
+
+# ==================================================
 # AUTENTIKASI DAN PENGELOLAAN AKUN
+# ==================================================
+
 PASSWORD_ITERATIONS = 310_000
 
 VALID_ROLES = ("Admin", "Manager", "Staff")
 
 
 def hash_password(password):
+
     salt = secrets.token_bytes(16)
 
     digest = hashlib.pbkdf2_hmac(
@@ -166,6 +284,7 @@ def hash_password(password):
 
 
 def verify_password(password, stored_hash):
+
     try:
         algorithm, iterations, salt_hex, digest_hex = stored_hash.split("$")
 
@@ -179,18 +298,25 @@ def verify_password(password, stored_hash):
             int(iterations),
         )
 
-        return hmac.compare_digest(digest.hex(), digest_hex)
+        return hmac.compare_digest(
+            digest.hex(),
+            digest_hex
+        )
 
     except (ValueError, TypeError, AttributeError):
         return False
 
 
 def count_users():
+
     connection = get_connection()
 
     try:
         cursor = connection.cursor()
-        cursor.execute("SELECT COUNT(*) FROM users")
+
+        cursor.execute(
+            "SELECT COUNT(*) FROM users"
+        )
 
         return int(cursor.fetchone()[0])
 
@@ -200,6 +326,7 @@ def count_users():
 
 
 def authenticate_user(username, password):
+
     connection = get_connection()
 
     try:
@@ -221,7 +348,10 @@ def authenticate_user(username, password):
         if not user:
             return None
 
-        if not verify_password(password, user["Password_Hash"]):
+        if not verify_password(
+            password,
+            user["Password_Hash"]
+        ):
             return None
 
         return {
@@ -236,6 +366,7 @@ def authenticate_user(username, password):
 
 
 def create_user(username, password, role):
+
     username = username.strip()
 
     if not username:
@@ -251,6 +382,7 @@ def create_user(username, password, role):
         raise ValueError("Role tidak valid.")
 
     connection = get_connection()
+    cursor = None
 
     try:
         cursor = connection.cursor()
@@ -273,6 +405,7 @@ def create_user(username, password, role):
         return cursor.lastrowid
 
     except mysql.connector.IntegrityError as error:
+
         connection.rollback()
 
         if error.errno == 1062:
@@ -281,11 +414,14 @@ def create_user(username, password, role):
         raise
 
     finally:
-        cursor.close()
+        if cursor is not None:
+            cursor.close()
+
         connection.close()
 
 
 def get_all_users():
+
     query = """
         SELECT
             User_ID,
@@ -298,17 +434,23 @@ def get_all_users():
 
     return read_query(query)
 
+
 def delete_user(user_id, current_user_id):
+
     connection = get_connection()
+    cursor = None
 
     try:
         cursor = connection.cursor(dictionary=True)
 
         # Mencegah Admin menghapus akun sendiri
         if int(user_id) == int(current_user_id):
-            return False, "Anda tidak dapat menghapus akun yang sedang digunakan."
+            return False, (
+                "Anda tidak dapat menghapus akun "
+                "yang sedang digunakan."
+            )
 
-        # Ambil informasi akun yang akan dihapus
+        # Mengambil informasi akun yang akan dihapus
         cursor.execute(
             """
             SELECT User_ID, Role
@@ -325,11 +467,13 @@ def delete_user(user_id, current_user_id):
 
         # Mencegah penghapusan Admin terakhir
         if user["Role"] == "Admin":
+
             cursor.execute(
                 """
                 SELECT COUNT(*) AS total_admin
                 FROM users
-                WHERE Role = 'Admin' AND Is_Active = 1
+                WHERE Role = 'Admin'
+                AND Is_Active = 1
                 """
             )
 
@@ -348,8 +492,12 @@ def delete_user(user_id, current_user_id):
         return True, "Akun berhasil dihapus."
 
     except Exception:
+
         connection.rollback()
         raise
 
     finally:
+        if cursor is not None:
+            cursor.close()
+
         connection.close()
