@@ -13,7 +13,7 @@ from dotenv import load_dotenv
 # KONFIGURASI DATABASE & DEPLOY FALLBACK
 # ==================================================
 
-PROJECT_ROOT = Path(__file__).resolve().parent.parent
+PROJECT_ROOT = Path(_file_).resolve().parent.parent
 load_dotenv(PROJECT_ROOT / ".env")
 
 # Folder penyimpanan CSV cache & file CSV utama di folder database/
@@ -80,7 +80,7 @@ def load_dashboard_data(
             connection,
             params=params
         )
-    except Exception as db_error:
+    except Exception:
         try:
             return _load_csv_fallback(csv_path)
         except Exception as csv_error:
@@ -250,11 +250,11 @@ PASSWORD_ITERATIONS = 310_000
 
 VALID_ROLES = ("Admin", "Manager", "Staff")
 
-# Akun fallback saat MySQL tidak tersedia di environment cloud
+# Akun fallback saat MySQL tidak tersedia di Streamlit Cloud
 FALLBACK_USERS = {
-    "admin": {"user_id": 1, "username": "admin", "password": "password123", "role": "Admin"},
-    "manager": {"user_id": 2, "username": "manager", "password": "password123", "role": "Manager"},
-    "staff": {"user_id": 3, "username": "staff", "password": "password123", "role": "Staff"},
+    "bintang": {"user_id": 1, "username": "bintang", "password": "adminpertama", "role": "Admin"},
+    "yogi": {"user_id": 2, "username": "yogi", "password": "managerpertama", "role": "Manager"},
+    "tomy": {"user_id": 3, "username": "tomy", "password": "staffpertama", "role": "Staff"},
 }
 
 
@@ -308,8 +308,10 @@ def count_users():
 
 
 def authenticate_user(username, password):
+    user_key = (username or "").strip().lower()
+
     if not _is_mysql_enabled():
-        u = FALLBACK_USERS.get((username or "").strip())
+        u = FALLBACK_USERS.get(user_key)
         if u and u["password"] == password:
             return {"user_id": u["user_id"], "username": u["username"], "role": u["role"]}
         return None
@@ -330,9 +332,15 @@ def authenticate_user(username, password):
             )
             user = cursor.fetchone()
             if not user:
+                # Jika tidak ketemu di DB, coba cek ke fallback
+                u = FALLBACK_USERS.get(user_key)
+                if u and u["password"] == password:
+                    return {"user_id": u["user_id"], "username": u["username"], "role": u["role"]}
                 return None
+
             if not verify_password(password, user["Password_Hash"]):
                 return None
+
             return {
                 "user_id": user["User_ID"],
                 "username": user["Username"],
@@ -342,7 +350,8 @@ def authenticate_user(username, password):
             cursor.close()
             connection.close()
     except Exception:
-        u = FALLBACK_USERS.get((username or "").strip())
+        # Konek MySQL gagal di Cloud, gunakan akun fallback
+        u = FALLBACK_USERS.get(user_key)
         if u and u["password"] == password:
             return {"user_id": u["user_id"], "username": u["username"], "role": u["role"]}
         return None
