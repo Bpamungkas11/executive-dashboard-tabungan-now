@@ -9,6 +9,7 @@ import mysql.connector
 import pandas as pd
 from dotenv import load_dotenv
 
+
 # ==================================================
 # KONFIGURASI DATABASE & DEPLOY FALLBACK
 # ==================================================
@@ -67,13 +68,17 @@ def _load_csv_fallback(cache_csv_path: Path):
 # LOAD DASHBOARD DATA - MYSQL & CSV FALLBACK
 # ==================================================
 
-
-def load_dashboard_data(query="SELECT * FROM fact_pembukaan;", params=None):
+def load_dashboard_data(
+    query="SELECT * FROM fact_pembukaan;",
+    params=None
+):
     """
     Mengambil data dari MySQL dan menyimpannya ke CSV cache.
     Jika koneksi MySQL gagal (misal di Streamlit Cloud), otomatis fallback ke CSV.
     """
-    query_key = hashlib.sha256((query + repr(params)).encode("utf-8")).hexdigest()[:16]
+    query_key = hashlib.sha256(
+        (query + repr(params)).encode("utf-8")
+    ).hexdigest()[:16]
 
     csv_path = CSV_CACHE_DIR / f"dashboard_{query_key}.csv"
 
@@ -84,7 +89,11 @@ def load_dashboard_data(query="SELECT * FROM fact_pembukaan;", params=None):
 
     try:
         connection = get_connection()
-        df = pd.read_sql(query, connection, params=params)
+        df = pd.read_sql(
+            query,
+            connection,
+            params=params
+        )
     except Exception:
         try:
             return _load_csv_fallback(csv_path)
@@ -101,7 +110,11 @@ def load_dashboard_data(query="SELECT * FROM fact_pembukaan;", params=None):
 
     try:
         CSV_CACHE_DIR.mkdir(parents=True, exist_ok=True)
-        df.to_csv(csv_path, index=False, encoding="utf-8-sig")
+        df.to_csv(
+            csv_path,
+            index=False,
+            encoding="utf-8-sig"
+        )
     except Exception:
         pass
 
@@ -112,7 +125,6 @@ def load_dashboard_data(query="SELECT * FROM fact_pembukaan;", params=None):
 # READ QUERY
 # ==================================================
 
-
 def read_query(query, params=None):
     return load_dashboard_data(query, params)
 
@@ -120,7 +132,6 @@ def read_query(query, params=None):
 # ==================================================
 # FILTER OPTIONS
 # ==================================================
-
 
 def get_filter_options():
     query = """
@@ -145,7 +156,6 @@ def get_filter_options():
 # CAMPAIGN SUMMARY
 # ==================================================
 
-
 def get_campaign_summary():
     query = """
         SELECT
@@ -164,7 +174,6 @@ def get_campaign_summary():
 # CHANNEL SUMMARY
 # ==================================================
 
-
 def get_channel_summary():
     query = """
         SELECT
@@ -182,7 +191,6 @@ def get_channel_summary():
 # ==================================================
 # MONITORING DATA
 # ==================================================
-
 
 def get_monitoring_data():
     query = """
@@ -207,7 +215,6 @@ def get_monitoring_data():
 # ==================================================
 # CLUSTERING DATA
 # ==================================================
-
 
 def get_campaign_clustering_data():
     query = """
@@ -259,24 +266,9 @@ VALID_ROLES = ("Admin", "Manager", "Staff")
 
 # Akun bawaan fallback saat MySQL tidak tersedia
 FALLBACK_USERS = {
-    "bintang": {
-        "user_id": 1,
-        "username": "bintang",
-        "password": "adminpertama",
-        "role": "Admin",
-    },
-    "yogi": {
-        "user_id": 2,
-        "username": "yogi",
-        "password": "managerpertama",
-        "role": "Manager",
-    },
-    "tomy": {
-        "user_id": 3,
-        "username": "tomy",
-        "password": "staffpertama",
-        "role": "Staff",
-    },
+    "bintang": {"user_id": 1, "username": "bintang", "password": "adminpertama", "role": "Admin"},
+    "yogi": {"user_id": 2, "username": "yogi", "password": "managerpertama", "role": "Manager"},
+    "tomy": {"user_id": 3, "username": "tomy", "password": "staffpertama", "role": "Staff"},
 }
 
 
@@ -288,7 +280,10 @@ def hash_password(password):
         salt,
         PASSWORD_ITERATIONS,
     )
-    return f"pbkdf2_sha256${PASSWORD_ITERATIONS}" f"${salt.hex()}${digest.hex()}"
+    return (
+        f"pbkdf2_sha256${PASSWORD_ITERATIONS}"
+        f"${salt.hex()}${digest.hex()}"
+    )
 
 
 def verify_password(password, stored_hash):
@@ -302,7 +297,10 @@ def verify_password(password, stored_hash):
             bytes.fromhex(salt_hex),
             int(iterations),
         )
-        return hmac.compare_digest(digest.hex(), digest_hex)
+        return hmac.compare_digest(
+            digest.hex(),
+            digest_hex
+        )
     except (ValueError, TypeError, AttributeError):
         return False
 
@@ -333,8 +331,7 @@ def _load_fallback_users_store():
                         "username": uname,
                         "password": item.get("password"),
                         "role": item.get("role", "Staff"),
-                        "password_hash": item.get("password_hash")
-                        or hash_password(item.get("password", "password123")),
+                        "password_hash": item.get("password_hash") or hash_password(item.get("password", "password123")),
                     }
         except Exception:
             pass
@@ -377,17 +374,9 @@ def authenticate_user(username, password):
         if not u:
             return None
         if u.get("password") is not None and password == u.get("password"):
-            return {
-                "user_id": u["user_id"],
-                "username": u["username"],
-                "role": u["role"],
-            }
+            return {"user_id": u["user_id"], "username": u["username"], "role": u["role"]}
         if u.get("password_hash") and verify_password(password, u["password_hash"]):
-            return {
-                "user_id": u["user_id"],
-                "username": u["username"],
-                "role": u["role"],
-            }
+            return {"user_id": u["user_id"], "username": u["username"], "role": u["role"]}
         return None
 
     if not _is_mysql_enabled():
@@ -565,7 +554,10 @@ def delete_user(user_id, current_user_id):
         cursor = connection.cursor(dictionary=True)
 
         if int(user_id) == int(current_user_id):
-            return False, ("Anda tidak dapat menghapus akun " "yang sedang digunakan.")
+            return False, (
+                "Anda tidak dapat menghapus akun "
+                "yang sedang digunakan."
+            )
 
         cursor.execute(
             """
@@ -580,12 +572,14 @@ def delete_user(user_id, current_user_id):
             return False, "Akun tidak ditemukan."
 
         if user["Role"] == "Admin":
-            cursor.execute("""
+            cursor.execute(
+                """
                 SELECT COUNT(*) AS total_admin
                 FROM users
                 WHERE Role = 'Admin'
                 AND Is_Active = 1
-                """)
+                """
+            )
             total_admin = cursor.fetchone()["total_admin"]
             if total_admin <= 1:
                 return False, "Admin terakhir tidak dapat dihapus."
