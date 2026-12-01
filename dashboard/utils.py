@@ -13,7 +13,7 @@ from dotenv import load_dotenv
 # KONFIGURASI DATABASE & DEPLOY FALLBACK
 # ==================================================
 
-PROJECT_ROOT = Path(_file_).resolve().parent.parent
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
 load_dotenv(PROJECT_ROOT / ".env")
 
 # Folder penyimpanan CSV cache & file CSV utama di folder database/
