@@ -332,7 +332,6 @@ def authenticate_user(username, password):
             )
             user = cursor.fetchone()
             if not user:
-                # Jika tidak ketemu di DB, coba cek ke fallback
                 u = FALLBACK_USERS.get(user_key)
                 if u and u["password"] == password:
                     return {"user_id": u["user_id"], "username": u["username"], "role": u["role"]}
@@ -350,7 +349,6 @@ def authenticate_user(username, password):
             cursor.close()
             connection.close()
     except Exception:
-        # Konek MySQL gagal di Cloud, gunakan akun fallback
         u = FALLBACK_USERS.get(user_key)
         if u and u["password"] == password:
             return {"user_id": u["user_id"], "username": u["username"], "role": u["role"]}
