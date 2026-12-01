@@ -9,35 +9,58 @@ import mysql.connector
 import pandas as pd
 from dotenv import load_dotenv
 
+try:
+    import streamlit as st
+except Exception:
+    st = None
+
 
 # ==================================================
 # KONFIGURASI DATABASE & DEPLOY FALLBACK
 # ==================================================
 
-PROJECT_ROOT = Path(__file__).resolve().parent.parent
-load_dotenv(PROJECT_ROOT / ".env")
+PROJECT_ROOT = Path(_file_).resolve().parent.parent
+load_dotenv(PROJECT_ROOT / ".env", override=False)
 
-# Folder penyimpanan CSV cache & file CSV utama di folder database/
 CSV_CACHE_DIR = PROJECT_ROOT / "data" / "cache"
 MAIN_CSV_PATH = PROJECT_ROOT / "database" / "dhsd_tabnow.csv"
 FALLBACK_USERS_FILE = PROJECT_ROOT / "data" / "fallback_users.json"
 
 
-def _is_mysql_enabled():
-    """Cek apakah koneksi MySQL diaktifkan (di Cloud set DISABLE_MYSQL=1 jika tanpa DB publik)."""
-    if os.getenv("DISABLE_MYSQL", "").strip().lower() in ("1", "true", "yes"):
+def _get_config(key: str, default=None):
+    """Ambil konfigurasi dari Streamlit secrets dulu, lalu env/.env, lalu default."""
+    if st is not None:
+        try:
+            if key in st.secrets:
+                val = st.secrets[key]
+                if val is not None and str(val).strip() != "":
+                    return str(val).strip()
+        except Exception:
+            pass
+
+    env_val = os.getenv(key)
+    if env_val is not None and str(env_val).strip() != "":
+        return str(env_val).strip()
+
+    return default
+
+
+def _is_mysql_enabled() -> bool:
+    """Cek apakah koneksi MySQL diaktifkan."""
+    flag = str(_get_config("DISABLE_MYSQL", "0")).strip().lower()
+    if flag in ("1", "true", "yes", "on"):
         return False
     return True
 
 
 def get_connection():
     return mysql.connector.connect(
-        host=os.getenv("DB_HOST", "localhost"),
-        port=int(os.getenv("DB_PORT", 3306)),
-        database=os.getenv("DB_NAME", "dhsd_tabnow"),
-        user=os.getenv("DB_USER", "root"),
-        password=os.getenv("DB_PASSWORD", ""),
-        connection_timeout=3,
+        host=_get_config("DB_HOST", "localhost"),
+        port=int(_get_config("DB_PORT", 3306)),
+        database=_get_config("DB_NAME", "dhsd_tabnow"),
+        user=_get_config("DB_USER", "root"),
+        password=_get_config("DB_PASSWORD", ""),
+        connection_timeout=5,
     )
 
 
@@ -53,7 +76,7 @@ def _read_csv_safe(csv_file: Path) -> pd.DataFrame:
     return pd.read_csv(csv_file)
 
 
-def _load_csv_fallback(cache_csv_path: Path):
+def _load_csv_fallback(cache_csv_path: Path) -> pd.DataFrame:
     """Baca CSV cache spesifik query jika ada; jika tidak ada, baca database/dhsd_tabnow.csv."""
     if cache_csv_path.exists():
         return _read_csv_safe(cache_csv_path)
@@ -71,10 +94,10 @@ def _load_csv_fallback(cache_csv_path: Path):
 def load_dashboard_data(
     query="SELECT * FROM fact_pembukaan;",
     params=None
-):
+) -> pd.DataFrame:
     """
     Mengambil data dari MySQL dan menyimpannya ke CSV cache.
-    Jika koneksi MySQL gagal (misal di Streamlit Cloud), otomatis fallback ke CSV.
+    Jika koneksi MySQL gagal atau dinonaktifkan, otomatis fallback ke CSV.
     """
     query_key = hashlib.sha256(
         (query + repr(params)).encode("utf-8")
@@ -125,7 +148,7 @@ def load_dashboard_data(
 # READ QUERY
 # ==================================================
 
-def read_query(query, params=None):
+def read_query(query, params=None) -> pd.DataFrame:
     return load_dashboard_data(query, params)
 
 
@@ -156,7 +179,7 @@ def get_filter_options():
 # CAMPAIGN SUMMARY
 # ==================================================
 
-def get_campaign_summary():
+def get_campaign_summary() -> pd.DataFrame:
     query = """
         SELECT
             c.Nama_Campaign,
@@ -174,7 +197,7 @@ def get_campaign_summary():
 # CHANNEL SUMMARY
 # ==================================================
 
-def get_channel_summary():
+def get_channel_summary() -> pd.DataFrame:
     query = """
         SELECT
             m.Nama_Media,
@@ -192,7 +215,7 @@ def get_channel_summary():
 # MONITORING DATA
 # ==================================================
 
-def get_monitoring_data():
+def get_monitoring_data() -> pd.DataFrame:
     query = """
         SELECT
             d.Tanggal,
@@ -216,7 +239,7 @@ def get_monitoring_data():
 # CLUSTERING DATA
 # ==================================================
 
-def get_campaign_clustering_data():
+def get_campaign_clustering_data() -> pd.DataFrame:
     query = """
         SELECT
             c.Campaign_ID,
@@ -225,7 +248,7 @@ def get_campaign_clustering_data():
 
             COUNT(f.Opening_ID) /
             NULLIF(
-                COUNT(DISTINCT DATE_FORMAT(d.Tanggal, '%Y-%m')),
+                COUNT(DISTINCT LEFT(CAST(d.Tanggal AS CHAR), 7)),
                 0
             ) AS Average_Opening_per_Month,
 
@@ -236,7 +259,7 @@ def get_campaign_clustering_data():
                         THEN 1
                         ELSE 0
                     END
-                ) / COUNT(f.Opening_ID)
+                ) / NULLIF(COUNT(f.Opening_ID), 0)
             ) * 100 AS Persentase_Livin
 
         FROM fact_pembukaan f
@@ -264,7 +287,6 @@ PASSWORD_ITERATIONS = 310_000
 
 VALID_ROLES = ("Admin", "Manager", "Staff")
 
-# Akun bawaan fallback saat MySQL tidak tersedia
 FALLBACK_USERS = {
     "bintang": {"user_id": 1, "username": "bintang", "password": "adminpertama", "role": "Admin"},
     "yogi": {"user_id": 2, "username": "yogi", "password": "managerpertama", "role": "Manager"},
@@ -272,7 +294,7 @@ FALLBACK_USERS = {
 }
 
 
-def hash_password(password):
+def hash_password(password: str) -> str:
     salt = secrets.token_bytes(16)
     digest = hashlib.pbkdf2_hmac(
         "sha256",
@@ -286,7 +308,7 @@ def hash_password(password):
     )
 
 
-def verify_password(password, stored_hash):
+def verify_password(password: str, stored_hash: str) -> bool:
     try:
         algorithm, iterations, salt_hex, digest_hex = stored_hash.split("$")
         if algorithm != "pbkdf2_sha256":
@@ -305,8 +327,7 @@ def verify_password(password, stored_hash):
         return False
 
 
-def _load_fallback_users_store():
-    """Muat akun dari JSON jika ada, digabung dengan FALLBACK_USERS bawaan."""
+def _load_fallback_users_store() -> dict:
     users = {}
     for key, val in FALLBACK_USERS.items():
         users[key.lower()] = {
@@ -340,7 +361,6 @@ def _load_fallback_users_store():
 
 
 def _save_fallback_users_store(users_dict: dict):
-    """Simpan akun fallback ke data/fallback_users.json."""
     FALLBACK_USERS_FILE.parent.mkdir(parents=True, exist_ok=True)
     payload = list(users_dict.values())
     FALLBACK_USERS_FILE.write_text(
@@ -349,7 +369,7 @@ def _save_fallback_users_store(users_dict: dict):
     )
 
 
-def count_users():
+def count_users() -> int:
     if not _is_mysql_enabled():
         return len(_load_fallback_users_store())
     try:
@@ -365,7 +385,7 @@ def count_users():
         return len(_load_fallback_users_store())
 
 
-def authenticate_user(username, password):
+def authenticate_user(username: str, password: str):
     user_key = (username or "").strip().lower()
 
     def _check_fallback():
@@ -415,7 +435,7 @@ def authenticate_user(username, password):
         return _check_fallback()
 
 
-def create_user(username, password, role):
+def create_user(username: str, password: str, role: str):
     username = (username or "").strip()
     if not username:
         raise ValueError("Username wajib diisi.")
@@ -490,7 +510,7 @@ def create_user(username, password, role):
                 pass
 
 
-def get_all_users():
+def get_all_users() -> pd.DataFrame:
     query = """
         SELECT
             User_ID,
