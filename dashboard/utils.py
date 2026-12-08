@@ -14,18 +14,13 @@ try:
 except Exception:
     st = None
 
-
-# ==================================================
 # KONFIGURASI DATABASE & DEPLOY FALLBACK
-# ==================================================
-
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 load_dotenv(PROJECT_ROOT / ".env", override=False)
 
 CSV_CACHE_DIR = PROJECT_ROOT / "data" / "cache"
 MAIN_CSV_PATH = PROJECT_ROOT / "database" / "dhsd_tabnow.csv"
 FALLBACK_USERS_FILE = PROJECT_ROOT / "data" / "fallback_users.json"
-
 
 def _get_config(key: str, default=None):
     """Ambil konfigurasi dari Streamlit secrets dulu, lalu env/.env, lalu default."""
@@ -44,14 +39,12 @@ def _get_config(key: str, default=None):
 
     return default
 
-
 def _is_mysql_enabled() -> bool:
     """Cek apakah koneksi MySQL diaktifkan."""
     flag = str(_get_config("DISABLE_MYSQL", "0")).strip().lower()
     if flag in ("1", "true", "yes", "on"):
         return False
     return True
-
 
 def get_connection():
     return mysql.connector.connect(
@@ -62,7 +55,6 @@ def get_connection():
         password=_get_config("DB_PASSWORD", ""),
         connection_timeout=5,
     )
-
 
 def _read_csv_safe(csv_file: Path) -> pd.DataFrame:
     """Membaca CSV dengan mencoba beberapa separator umum."""
@@ -75,7 +67,6 @@ def _read_csv_safe(csv_file: Path) -> pd.DataFrame:
             continue
     return pd.read_csv(csv_file)
 
-
 def _load_csv_fallback(cache_csv_path: Path) -> pd.DataFrame:
     """Baca CSV cache spesifik query jika ada; jika tidak ada, baca database/dhsd_tabnow.csv."""
     if cache_csv_path.exists():
@@ -86,11 +77,7 @@ def _load_csv_fallback(cache_csv_path: Path) -> pd.DataFrame:
         f"Koneksi MySQL gagal dan file CSV tidak ditemukan di {cache_csv_path} maupun {MAIN_CSV_PATH}."
     )
 
-
-# ==================================================
-# LOAD DASHBOARD DATA - MYSQL & CSV FALLBACK
-# ==================================================
-
+# LOAD DASHBOARD DATA, MYSQL & CSV FALLBACK
 def load_dashboard_data(
     query="SELECT * FROM fact_pembukaan;",
     params=None
@@ -143,19 +130,11 @@ def load_dashboard_data(
 
     return df
 
-
-# ==================================================
 # READ QUERY
-# ==================================================
-
 def read_query(query, params=None) -> pd.DataFrame:
     return load_dashboard_data(query, params)
 
-
-# ==================================================
 # FILTER OPTIONS
-# ==================================================
-
 def get_filter_options():
     query = """
         SELECT
@@ -174,11 +153,7 @@ def get_filter_options():
 
     return date_data, campaign_data
 
-
-# ==================================================
 # CAMPAIGN SUMMARY
-# ==================================================
-
 def get_campaign_summary() -> pd.DataFrame:
     query = """
         SELECT
@@ -192,11 +167,7 @@ def get_campaign_summary() -> pd.DataFrame:
     """
     return read_query(query)
 
-
-# ==================================================
 # CHANNEL SUMMARY
-# ==================================================
-
 def get_channel_summary() -> pd.DataFrame:
     query = """
         SELECT
@@ -210,11 +181,7 @@ def get_channel_summary() -> pd.DataFrame:
     """
     return read_query(query)
 
-
-# ==================================================
 # MONITORING DATA
-# ==================================================
-
 def get_monitoring_data() -> pd.DataFrame:
     query = """
         SELECT
@@ -234,11 +201,7 @@ def get_monitoring_data() -> pd.DataFrame:
     """
     return read_query(query)
 
-
-# ==================================================
 # CLUSTERING DATA
-# ==================================================
-
 def get_campaign_clustering_data() -> pd.DataFrame:
     query = """
         SELECT
@@ -278,11 +241,7 @@ def get_campaign_clustering_data() -> pd.DataFrame:
     """
     return read_query(query)
 
-
-# ==================================================
 # AUTENTIKASI DAN PENGELOLAAN AKUN
-# ==================================================
-
 PASSWORD_ITERATIONS = 310_000
 
 VALID_ROLES = ("Admin", "Manager", "Staff")
@@ -292,7 +251,6 @@ FALLBACK_USERS = {
     "yogi": {"user_id": 2, "username": "yogi", "password": "managerpertama", "role": "Manager"},
     "tomy": {"user_id": 3, "username": "tomy", "password": "staffpertama", "role": "Staff"},
 }
-
 
 def hash_password(password: str) -> str:
     salt = secrets.token_bytes(16)
@@ -306,7 +264,6 @@ def hash_password(password: str) -> str:
         f"pbkdf2_sha256${PASSWORD_ITERATIONS}"
         f"${salt.hex()}${digest.hex()}"
     )
-
 
 def verify_password(password: str, stored_hash: str) -> bool:
     try:
@@ -325,7 +282,6 @@ def verify_password(password: str, stored_hash: str) -> bool:
         )
     except (ValueError, TypeError, AttributeError):
         return False
-
 
 def _load_fallback_users_store() -> dict:
     users = {}
@@ -359,7 +315,6 @@ def _load_fallback_users_store() -> dict:
 
     return users
 
-
 def _save_fallback_users_store(users_dict: dict):
     FALLBACK_USERS_FILE.parent.mkdir(parents=True, exist_ok=True)
     payload = list(users_dict.values())
@@ -367,7 +322,6 @@ def _save_fallback_users_store(users_dict: dict):
         json.dumps(payload, indent=2, ensure_ascii=False),
         encoding="utf-8",
     )
-
 
 def count_users() -> int:
     if not _is_mysql_enabled():
@@ -383,7 +337,6 @@ def count_users() -> int:
             connection.close()
     except Exception:
         return len(_load_fallback_users_store())
-
 
 def authenticate_user(username: str, password: str):
     user_key = (username or "").strip().lower()
@@ -433,7 +386,6 @@ def authenticate_user(username: str, password: str):
             connection.close()
     except Exception:
         return _check_fallback()
-
 
 def create_user(username: str, password: str, role: str):
     username = (username or "").strip()
@@ -509,7 +461,6 @@ def create_user(username: str, password: str, role: str):
             except Exception:
                 pass
 
-
 def get_all_users() -> pd.DataFrame:
     query = """
         SELECT
@@ -540,7 +491,6 @@ def get_all_users() -> pd.DataFrame:
             connection.close()
     except Exception:
         return _get_fallback_df()
-
 
 def delete_user(user_id, current_user_id):
     def _delete_in_fallback():
