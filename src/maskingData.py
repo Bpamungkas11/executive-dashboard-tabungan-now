@@ -14,11 +14,7 @@ print("=" * 60)
 print("MASKING NIK DAN ACC NUMBER")
 print("=" * 60)
 
-
-# ============================================================
 # 1. MEMBACA DATA
-# ============================================================
-
 df = pd.read_excel(
     INPUT_FILE,
     dtype={
@@ -30,11 +26,7 @@ df = pd.read_excel(
 print(f"Jumlah baris awal : {len(df)}")
 print(f"Jumlah kolom      : {len(df.columns)}")
 
-
-# ============================================================
 # 2. MEMBERSIHKAN FORMAT ID
-# ============================================================
-
 def bersihkan_id(nilai):
 
     if pd.isna(nilai):
@@ -57,11 +49,7 @@ df["Acc Number"] = (
     .apply(bersihkan_id)
 )
 
-
-# ============================================================
 # 3. FUNGSI MASKING
-# ============================================================
-
 def masking_id(nilai):
 
     if pd.isna(nilai):
@@ -79,11 +67,7 @@ def masking_id(nilai):
         + nilai[-5:]
     )
 
-
-# ============================================================
 # 4. MASKING NIK
-# ============================================================
-
 print("\n" + "=" * 60)
 print("MASKING NIK")
 print("=" * 60)
@@ -96,11 +80,7 @@ print(
     f"Jumlah NIK yang dimasking : {jumlah_nik}"
 )
 
-
-# ============================================================
 # 5. MASKING ACC NUMBER
-# ============================================================
-
 print("\n" + "=" * 60)
 print("MASKING ACC NUMBER")
 print("=" * 60)
@@ -116,11 +96,7 @@ print(
     f"Jumlah Acc Number yang dimasking : {jumlah_acc}"
 )
 
-
-# ============================================================
 # 6. CONTOH HASIL
-# ============================================================
-
 print("\n" + "=" * 60)
 print("CONTOH HASIL MASKING")
 print("=" * 60)
@@ -133,11 +109,7 @@ print(
     .to_string(index=False)
 )
 
-
-# ============================================================
 # 7. SIMPAN DATA
-# ============================================================
-
 OUTPUT_FILE.parent.mkdir(
     parents=True,
     exist_ok=True

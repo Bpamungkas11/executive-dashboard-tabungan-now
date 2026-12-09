@@ -2,12 +2,7 @@ from pathlib import Path
 import pandas as pd
 import re
 
-# ============================================================
 # MASKING DATA MENTAH - SHEET TABFEB
-# Semua atribut/kolom dipertahankan.
-# Kolom sensitif tertentu dilakukan masking.
-# ============================================================
-
 BASE_DIR = Path(__file__).resolve().parent.parent
 RAW_DIR = BASE_DIR / "data" / "raw"
 OUTPUT_DIR = BASE_DIR / "data" / "preprocessing"
@@ -35,7 +30,7 @@ INPUT_FILE = candidates[0]
 OUTPUT_FILE = OUTPUT_DIR / "dataset_TABFEB_masked_raw.xlsx"
 
 SHEET_NAME = "TABFEB"
-HEADER_ROW = 3  # Excel baris ke-4, karena pandas dimulai dari 0
+HEADER_ROW = 3 
 
 KOLOM_MASKING = [
     "NIK",

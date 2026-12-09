@@ -1,11 +1,7 @@
 import pandas as pd
 from pathlib import Path
 
-
-# ============================================================
 # 1. KONFIGURASI PROJECT
-# ============================================================
-
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 INPUT_FILE = (
@@ -15,11 +11,7 @@ INPUT_FILE = (
     / "dataset_gabungan.xlsx"
 )
 
-
-# ============================================================
 # 2. MEMBACA DATASET
-# ============================================================
-
 print("\n" + "=" * 60)
 print("AUDIT DATASET HASIL PENGGABUNGAN")
 print("=" * 60)
@@ -32,11 +24,7 @@ df = pd.read_excel(
 print(f"Jumlah baris : {len(df)}")
 print(f"Jumlah kolom : {len(df.columns)}")
 
-
-# ============================================================
 # 3. INFORMASI KOLOM
-# ============================================================
-
 print("\n" + "=" * 60)
 print("DAFTAR KOLOM")
 print("=" * 60)
@@ -45,11 +33,7 @@ for nomor, column in enumerate(df.columns, start=1):
 
     print(f"{nomor}. {column}")
 
-
-# ============================================================
 # 4. JUMLAH DATA KOSONG
-# ============================================================
-
 print("\n" + "=" * 60)
 print("PEMERIKSAAN DATA KOSONG")
 print("=" * 60)
@@ -73,11 +57,7 @@ audit_kosong = audit_kosong.sort_values(
 
 print(audit_kosong.to_string(index=False))
 
-
-# ============================================================
 # 5. JUMLAH DATA UNIK
-# ============================================================
-
 print("\n" + "=" * 60)
 print("JUMLAH DATA UNIK")
 print("=" * 60)
@@ -98,11 +78,7 @@ audit_unik = audit_unik.sort_values(
 
 print(audit_unik.to_string(index=False))
 
-
-# ============================================================
 # 6. PEMERIKSAAN KODE MARKETING
-# ============================================================
-
 if "Kode Marketing" in df.columns:
 
     print("\n" + "=" * 60)
@@ -122,11 +98,7 @@ if "Kode Marketing" in df.columns:
         .to_string()
     )
 
-
-# ============================================================
 # 7. PEMERIKSAAN PEMBUKAAN VIA
-# ============================================================
-
 if "Pembukaan Via" in df.columns:
 
     print("\n" + "=" * 60)
@@ -146,11 +118,7 @@ if "Pembukaan Via" in df.columns:
         .to_string()
     )
 
-
-# ============================================================
 # 8. PEMERIKSAAN TANGGAL PEMBUKAAN
-# ============================================================
-
 if "Tanggal Pembukaan" in df.columns:
 
     print("\n" + "=" * 60)
@@ -174,11 +142,7 @@ if "Tanggal Pembukaan" in df.columns:
         f"Tanggal tidak valid : {tanggal.isna().sum()}"
     )
 
-
-# ============================================================
 # 9. PEMERIKSAAN DUPLIKAT
-# ============================================================
-
 print("\n" + "=" * 60)
 print("PEMERIKSAAN DUPLIKAT")
 print("=" * 60)
@@ -189,11 +153,7 @@ print(
     f"Jumlah baris duplikat : {jumlah_duplikat}"
 )
 
-
-# ============================================================
 # 10. PEMERIKSAAN NIK
-# ============================================================
-
 if "NIK" in df.columns:
 
     print("\n" + "=" * 60)
@@ -220,11 +180,7 @@ if "NIK" in df.columns:
         f"{len(nik) - nik.nunique()}"
     )
 
-
-# ============================================================
 # 11. PEMERIKSAAN ACC NUMBER
-# ============================================================
-
 if "Acc Number" in df.columns:
 
     print("\n" + "=" * 60)
@@ -251,11 +207,7 @@ if "Acc Number" in df.columns:
         f"{len(acc) - acc.nunique()}"
     )
 
-
-# ============================================================
 # 12. SELESAI
-# ============================================================
-
 print("\n" + "=" * 60)
 print("AUDIT DATASET SELESAI")
 print("=" * 60)

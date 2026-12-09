@@ -1,10 +1,6 @@
 import pandas as pd
 from pathlib import Path
 
-# ========================================
-# PATH FILE
-# ========================================
-
 INPUT_FILE = Path(
     "data/preprocessing/dataset_perbaikan_tanggal.xlsx"
 )
@@ -12,11 +8,6 @@ INPUT_FILE = Path(
 OUTPUT_FILE = Path(
     "data/preprocessing/dataset_periode_2022_2024.xlsx"
 )
-
-
-# ========================================
-# BACA DATA
-# ========================================
 
 df = pd.read_excel(INPUT_FILE)
 
@@ -31,11 +22,7 @@ print("=" * 60)
 
 print(f"Jumlah data awal : {len(df)}")
 
-
-# ========================================
 # FILTER DATA VALID
-# ========================================
-
 tanggal_min = pd.Timestamp("2022-01-01")
 tanggal_max = pd.Timestamp("2024-12-31")
 
@@ -47,11 +34,7 @@ mask_valid = (
 
 df_final = df[mask_valid].copy()
 
-
-# ========================================
 # HASIL FILTER
-# ========================================
-
 jumlah_dihapus = len(df) - len(df_final)
 
 print()
@@ -62,11 +45,7 @@ print(f"Data awal              : {len(df)}")
 print(f"Data valid 2022-2024   : {len(df_final)}")
 print(f"Data dikeluarkan       : {jumlah_dihapus}")
 
-
-# ========================================
 # CEK CAMPAIGN
-# ========================================
-
 print()
 print("Jumlah data berdasarkan campaign:")
 print("-" * 60)
@@ -77,11 +56,7 @@ print(
     .to_string()
 )
 
-
-# ========================================
 # CEK PEMBUKAAN VIA
-# ========================================
-
 print()
 print("Jumlah data berdasarkan Pembukaan Via:")
 print("-" * 60)
@@ -92,11 +67,7 @@ print(
     .to_string()
 )
 
-
-# ========================================
 # CEK TANGGAL
-# ========================================
-
 print()
 print("Rentang tanggal:")
 print("-" * 60)
@@ -111,11 +82,7 @@ print(
     f"{df_final['Tanggal Pembukaan'].max()}"
 )
 
-
-# ========================================
 # SIMPAN DATASET FINAL
-# ========================================
-
 OUTPUT_FILE.parent.mkdir(
     parents=True,
     exist_ok=True

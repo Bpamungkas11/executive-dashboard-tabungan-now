@@ -1,10 +1,6 @@
 import pandas as pd
 from pathlib import Path
 
-# ============================================================
-# KONFIGURASI
-# ============================================================
-
 INPUT_FILE = Path(
     "data/preprocessing/dataset_periode_2022_2024.xlsx"
 )
@@ -13,11 +9,7 @@ OUTPUT_FILE = Path(
     "data/preprocessing/dataset_validasi_nik_acc.xlsx"
 )
 
-
-# ============================================================
 # MEMBACA DATASET
-# ============================================================
-
 print("=" * 60)
 print("VALIDASI NIK DAN ACC NUMBER")
 print("=" * 60)
@@ -27,11 +19,7 @@ df = pd.read_excel(INPUT_FILE)
 print(f"Jumlah baris : {len(df)}")
 print(f"Jumlah kolom : {len(df.columns)}")
 
-
-# ============================================================
 # PEMBERSIHAN NIK DAN ACC NUMBER
-# ============================================================
-
 print("\n" + "=" * 60)
 print("PEMBERSIHAN NIK DAN ACC NUMBER")
 print("=" * 60)
@@ -50,11 +38,7 @@ df["Acc Number"] = (
     .replace(["", "nan", "None", "NaN"], pd.NA)
 )
 
-
-# ============================================================
 # 1. VALIDASI NIK
-# ============================================================
-
 print("\n" + "=" * 60)
 print("1. VALIDASI NIK")
 print("=" * 60)
@@ -81,11 +65,7 @@ print(
     f"{nik_duplikat.sum()}"
 )
 
-
-# ============================================================
 # 2. VALIDASI ACC NUMBER
-# ============================================================
-
 print("\n" + "=" * 60)
 print("2. VALIDASI ACC NUMBER")
 print("=" * 60)
@@ -111,11 +91,7 @@ print(
     f"{acc_duplikat.sum()}"
 )
 
-
-# ============================================================
 # 3. VALIDASI KOMBINASI NIK + ACC NUMBER
-# ============================================================
-
 print("\n" + "=" * 60)
 print("3. VALIDASI KOMBINASI NIK + ACC NUMBER")
 print("=" * 60)
@@ -153,11 +129,7 @@ print(
     f"{kombinasi_duplikat.sum()}"
 )
 
-
-# ============================================================
 # 4. NIK DENGAN BEBERAPA ACC NUMBER
-# ============================================================
-
 print("\n" + "=" * 60)
 print("4. NIK DENGAN BEBERAPA ACC NUMBER")
 print("=" * 60)
@@ -177,11 +149,7 @@ print(
     f"Acc Number : {len(nik_multi_acc)}"
 )
 
-
-# ============================================================
 # 5. ACC NUMBER DENGAN BEBERAPA NIK
-# ============================================================
-
 print("\n" + "=" * 60)
 print("5. ACC NUMBER DENGAN BEBERAPA NIK")
 print("=" * 60)
@@ -201,11 +169,7 @@ print(
     f"NIK : {len(acc_multi_nik)}"
 )
 
-
-# ============================================================
 # 6. ACC NUMBER MUNCUL PADA BEBERAPA CAMPAIGN
-# ============================================================
-
 print("\n" + "=" * 60)
 print("6. ACC NUMBER PADA BEBERAPA CAMPAIGN")
 print("=" * 60)
@@ -225,11 +189,7 @@ print(
     f"campaign : {len(acc_campaign_multi)}"
 )
 
-
-# ============================================================
 # 7. NIK MUNCUL PADA BEBERAPA CAMPAIGN
-# ============================================================
-
 print("\n" + "=" * 60)
 print("7. NIK PADA BEBERAPA CAMPAIGN")
 print("=" * 60)
@@ -249,11 +209,7 @@ print(
     f"campaign : {len(nik_campaign_multi)}"
 )
 
-
-# ============================================================
 # 8. DUPLIKASI RECORD PENELITIAN
-# ============================================================
-
 print("\n" + "=" * 60)
 print("8. DUPLIKASI RECORD PENELITIAN")
 print("=" * 60)
@@ -275,11 +231,7 @@ print(
     f"{duplikat_record.sum()}"
 )
 
-
-# ============================================================
 # 9. SIMPAN DATASET
-# ============================================================
-
 OUTPUT_FILE.parent.mkdir(
     parents=True,
     exist_ok=True
@@ -290,11 +242,7 @@ df.to_excel(
     index=False
 )
 
-
-# ============================================================
 # SELESAI
-# ============================================================
-
 print("\n" + "=" * 60)
 print("VALIDASI SELESAI")
 print("=" * 60)

@@ -1,18 +1,9 @@
 import pandas as pd
 from pathlib import Path
 
-# ========================================
-# PATH FILE
-# ========================================
-
 INPUT_FILE = Path(
     "data/preprocessing/dataset_perbaikan_tanggal.xlsx"
 )
-
-
-# ========================================
-# BACA DATA
-# ========================================
 
 df = pd.read_excel(INPUT_FILE)
 
@@ -28,11 +19,7 @@ print("=" * 60)
 
 print(f"Jumlah baris : {len(df)}")
 
-
-# ========================================
 # 1. TANGGAL KOSONG
-# ========================================
-
 data_kosong = df[
     df["Tanggal Pembukaan"].isna()
 ].copy()
@@ -47,11 +34,7 @@ print(
     f"{len(data_kosong)}"
 )
 
-
-# ========================================
 # 2. JUMLAH BERDASARKAN CAMPAIGN
-# ========================================
-
 print()
 print("Jumlah tanggal kosong berdasarkan campaign:")
 print("-" * 60)
@@ -63,11 +46,7 @@ kosong_campaign = (
 
 print(kosong_campaign.to_string())
 
-
-# ========================================
 # 3. JUMLAH BERDASARKAN PEMBUKAAN VIA
-# ========================================
-
 print()
 print("Jumlah tanggal kosong berdasarkan Pembukaan Via:")
 print("-" * 60)
@@ -80,11 +59,7 @@ kosong_via = (
 
 print(kosong_via.to_string())
 
-
-# ========================================
 # 4. CROSS CHECK CAMPAIGN + VIA
-# ========================================
-
 print()
 print("=" * 60)
 print("2. CAMPAIGN DAN PEMBUKAAN VIA")
@@ -97,11 +72,7 @@ cross_check = pd.crosstab(
 
 print(cross_check.to_string())
 
-
-# ========================================
 # 5. CEK TANGGAL DI LUAR PERIODE
-# ========================================
-
 tanggal_min = pd.Timestamp("2022-01-01")
 tanggal_max = pd.Timestamp("2024-12-31")
 
@@ -131,11 +102,7 @@ print(
     ].value_counts().to_string()
 )
 
-
-# ========================================
 # 6. CEK DATA VALID
-# ========================================
-
 data_valid = df[
     df["Tanggal Pembukaan"].notna()
     & (
@@ -154,11 +121,7 @@ print(
     f"{len(data_valid)}"
 )
 
-
-# ========================================
 # 7. REKAP AKHIR
-# ========================================
-
 print()
 print("=" * 60)
 print("REKAPITULASI")

@@ -1,21 +1,13 @@
 import pandas as pd
 from pathlib import Path
 
-
-# ============================================================
 # KONFIGURASI FILE
-# ============================================================
-
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 INPUT_FILE = BASE_DIR / "data" / "preprocessing" / "dataset_gabungan.xlsx"
 OUTPUT_FILE = BASE_DIR / "data" / "preprocessing" / "dataset_cleaning.xlsx"
 
-
-# ============================================================
 # 1. MEMBACA DATASET
-# ============================================================
-
 print("=" * 60)
 print("TAHAP CLEANING DATASET")
 print("=" * 60)
@@ -27,11 +19,7 @@ df = pd.read_excel(INPUT_FILE)
 print(f"Jumlah baris awal   : {len(df)}")
 print(f"Jumlah kolom awal   : {len(df.columns)}")
 
-
-# ============================================================
 # 2. MEMBERSIHKAN NAMA KOLOM
-# ============================================================
-
 print("\n[1] Membersihkan nama kolom...")
 
 df.columns = (
@@ -40,11 +28,7 @@ df.columns = (
     .str.strip()
 )
 
-
-# ============================================================
 # 3. MENGHAPUS KOLOM YANG 100% KOSONG
-# ============================================================
-
 print("\n[2] Mengecek kolom kosong...")
 
 kolom_sebelum = len(df.columns)
@@ -69,11 +53,7 @@ else:
 
 print(f"Jumlah kolom setelah cleaning : {len(df.columns)}")
 
-
-# ============================================================
 # 4. MEMASTIKAN 5 ATRIBUT PENELITIAN TERSEDIA
-# ============================================================
-
 print("\n[3] Mengecek atribut penelitian...")
 
 kolom_penelitian = [
@@ -91,11 +71,7 @@ for kolom in kolom_penelitian:
     else:
         print(f"✗ {kolom} TIDAK DITEMUKAN")
 
-
-# ============================================================
 # 5. MEMBERSIHKAN KODE MARKETING
-# ============================================================
-
 print("\n[4] Standardisasi Kode Marketing...")
 
 df["Kode Marketing"] = (
@@ -103,8 +79,6 @@ df["Kode Marketing"] = (
     .astype("string")
     .str.strip()
 )
-
-
 # Standardisasi campaign yang memiliki perbedaan
 # huruf besar/kecil
 
@@ -122,11 +96,7 @@ df["Kode Marketing"] = (
     .replace(mapping_campaign)
 )
 
-
-# ============================================================
 # 6. MEMBERSIHKAN PEMBUKAAN VIA
-# ============================================================
-
 print("\n[5] Standardisasi Pembukaan Via...")
 
 df["Pembukaan Via"] = (
@@ -146,11 +116,7 @@ df["Pembukaan Via"] = (
     })
 )
 
-
-# ============================================================
 # 7. MEMBERSIHKAN TANGGAL PEMBUKAAN
-# ============================================================
-
 print("\n[6] Membersihkan Tanggal Pembukaan...")
 
 df["Tanggal Pembukaan"] = pd.to_datetime(
@@ -165,11 +131,7 @@ print(
     f"{jumlah_tanggal_invalid}"
 )
 
-
-# ============================================================
 # 8. MEMBERSIHKAN NIK DAN ACC NUMBER
-# ============================================================
-
 print("\n[7] Membersihkan NIK dan Acc Number...")
 
 df["NIK"] = (
@@ -184,11 +146,7 @@ df["Acc Number"] = (
     .str.strip()
 )
 
-
-# ============================================================
 # 9. MENGHAPUS BARIS YANG TIDAK MEMILIKI CAMPAIGN
-# ============================================================
-
 print("\n[8] Mengecek Kode Marketing kosong...")
 
 jumlah_campaign_kosong = df["Kode Marketing"].isna().sum()
@@ -204,11 +162,7 @@ if jumlah_campaign_kosong > 0:
         subset=["Kode Marketing"]
     )
 
-
-# ============================================================
 # 10. MENYIMPAN DATASET CLEANING
-# ============================================================
-
 OUTPUT_FILE.parent.mkdir(
     parents=True,
     exist_ok=True
@@ -219,11 +173,7 @@ df.to_excel(
     index=False
 )
 
-
-# ============================================================
 # 11. RINGKASAN HASIL
-# ============================================================
-
 print("\n" + "=" * 60)
 print("HASIL CLEANING DATASET")
 print("=" * 60)

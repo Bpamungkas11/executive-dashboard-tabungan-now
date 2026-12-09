@@ -1,11 +1,7 @@
 import pandas as pd
 from pathlib import Path
 
-
-# ============================================================
 # KONFIGURASI FILE
-# ============================================================
-
 INPUT_FILE = Path(
     "data/preprocessing/dataset_final.xlsx"
 )
@@ -14,11 +10,7 @@ OUTPUT_FILE = Path(
     "data/preprocessing/dataset_penelitian.xlsx"
 )
 
-
-# ============================================================
 # ATRIBUT YANG DIGUNAKAN DALAM PENELITIAN
-# ============================================================
-
 ATRIBUT_PENELITIAN = [
     "Kode Marketing",
     "NIK",
@@ -27,20 +19,12 @@ ATRIBUT_PENELITIAN = [
     "Pembukaan Via"
 ]
 
-
-# ============================================================
 # HEADER
-# ============================================================
-
 print("=" * 60)
 print("PENGAMBILAN ATRIBUT PENELITIAN")
 print("=" * 60)
 
-
-# ============================================================
 # 1. MEMBACA DATASET FINAL
-# ============================================================
-
 print("\nMembaca dataset final...")
 
 df = pd.read_excel(
@@ -56,11 +40,7 @@ print(
     f"Jumlah kolom awal : {len(df.columns)}"
 )
 
-
-# ============================================================
 # 2. PEMERIKSAAN ATRIBUT
-# ============================================================
-
 print("\n" + "=" * 60)
 print("PEMERIKSAAN ATRIBUT")
 print("=" * 60)
@@ -90,11 +70,7 @@ if not semua_tersedia:
         "Terdapat atribut penelitian yang tidak ditemukan."
     )
 
-
-# ============================================================
 # 3. MENGAMBIL ATRIBUT
-# ============================================================
-
 print("\n" + "=" * 60)
 print("MENGAMBIL ATRIBUT PENELITIAN")
 print("=" * 60)
@@ -115,11 +91,7 @@ print(
     f"{len(df_atribut.columns)}"
 )
 
-
-# ============================================================
 # 4. MEMASTIKAN FORMAT TANGGAL
-# ============================================================
-
 print("\n" + "=" * 60)
 print("PEMERIKSAAN TANGGAL")
 print("=" * 60)
@@ -156,11 +128,7 @@ else:
         "⚠ Masih terdapat tanggal kosong."
     )
 
-
-# ============================================================
 # 5. PEMERIKSAAN PEMBUKAAN VIA
-# ============================================================
-
 print("\n" + "=" * 60)
 print("PEMERIKSAAN PEMBUKAAN VIA")
 print("=" * 60)
@@ -171,8 +139,6 @@ df_atribut["Pembukaan Via"] = (
     .astype("string")
     .str.strip()
 )
-
-
 # Jika masih terdapat kosong,
 # isi dengan Web sesuai keputusan preprocessing
 jumlah_via_kosong = (
@@ -213,22 +179,16 @@ print(
     .value_counts()
 )
 
-
-# ============================================================
 # 6. PEMERIKSAAN NIK
-# ============================================================
-
 print("\n" + "=" * 60)
 print("PEMERIKSAAN NIK")
 print("=" * 60)
-
 
 df_atribut["NIK"] = (
     df_atribut["NIK"]
     .astype("string")
     .str.strip()
 )
-
 
 # Pastikan nilai kosong menjadi N/A
 df_atribut["NIK"] = df_atribut["NIK"].replace(
@@ -246,28 +206,21 @@ df_atribut["NIK"] = df_atribut["NIK"].replace(
     pd.NA
 )
 
-
 df_atribut["NIK"] = (
     df_atribut["NIK"]
     .fillna("N/A")
 )
 
-
 jumlah_nik_na = (
     df_atribut["NIK"] == "N/A"
 ).sum()
-
 
 print(
     f"Jumlah NIK N/A : "
     f"{jumlah_nik_na}"
 )
 
-
-# ============================================================
 # 7. PEMERIKSAAN ACC NUMBER
-# ============================================================
-
 print("\n" + "=" * 60)
 print("PEMERIKSAAN ACC NUMBER")
 print("=" * 60)
@@ -292,11 +245,7 @@ print(
     f"{jumlah_acc_kosong}"
 )
 
-
-# ============================================================
 # 8. URUTAN KOLOM
-# ============================================================
-
 df_atribut = df_atribut[
     [
         "Kode Marketing",
@@ -307,11 +256,7 @@ df_atribut = df_atribut[
     ]
 ]
 
-
-# ============================================================
 # 9. VALIDASI DATASET
-# ============================================================
-
 print("\n" + "=" * 60)
 print("VALIDASI DATASET HASIL")
 print("=" * 60)
@@ -339,11 +284,7 @@ for nomor, kolom in enumerate(
         f"{nomor}. {kolom}"
     )
 
-
-# ============================================================
 # 10. VALIDASI KOSONG
-# ============================================================
-
 print("\nJumlah data kosong setiap atribut:")
 
 for kolom in df_atribut.columns:
@@ -359,11 +300,7 @@ for kolom in df_atribut.columns:
         f"{jumlah_kosong}"
     )
 
-
-# ============================================================
 # 11. SIMPAN DATASET
-# ============================================================
-
 print("\n" + "=" * 60)
 print("MENYIMPAN DATASET")
 print("=" * 60)
@@ -380,11 +317,7 @@ df_atribut.to_excel(
     index=False
 )
 
-
-# ============================================================
 # 12. HASIL AKHIR
-# ============================================================
-
 print("\n" + "=" * 60)
 print("PENGAMBILAN ATRIBUT SELESAI")
 print("=" * 60)

@@ -1,10 +1,6 @@
 import pandas as pd
 from pathlib import Path
 
-# =========================
-# PATH FILE
-# =========================
-
 INPUT_FILE = Path(
     "data/preprocessing/dataset_cleaning.xlsx"
 )
@@ -13,11 +9,7 @@ OUTPUT_FILE = Path(
     "data/preprocessing/dataset_perbaikan_tanggal.xlsx"
 )
 
-
-# =========================
 # BACA DATA
-# =========================
-
 df = pd.read_excel(INPUT_FILE)
 
 print("========================================")
@@ -26,21 +18,13 @@ print("========================================")
 
 print(f"Jumlah baris awal : {len(df)}")
 
-
-# =========================
 # KONVERSI TANGGAL
-# =========================
-
 df["Tanggal Pembukaan"] = pd.to_datetime(
     df["Tanggal Pembukaan"],
     errors="coerce"
 )
 
-
-# =========================
 # IDENTIFIKASI TANGGAL 1970
-# =========================
-
 mask_1970 = (
     df["Tanggal Pembukaan"].notna()
     & (df["Tanggal Pembukaan"].dt.year == 1970)
@@ -50,22 +34,13 @@ jumlah_1970 = mask_1970.sum()
 
 print(f"Jumlah tanggal 1970 : {jumlah_1970}")
 
-
-# =========================
 # FUNGSI PERBAIKAN
-# =========================
-
 def perbaiki_tanggal_1970(tanggal):
 
     if pd.isna(tanggal):
         return pd.NaT
 
     if tanggal.year == 1970:
-
-        # Ambil nilai nanosecond sejak epoch.
-        # Contoh:
-        # 1970-01-01 00:00:00.020241011
-        # menjadi 20241011
 
         nilai = tanggal.value
 
@@ -87,20 +62,12 @@ def perbaiki_tanggal_1970(tanggal):
 
     return tanggal
 
-
-# =========================
 # PERBAIKI TANGGAL
-# =========================
-
 df["Tanggal Pembukaan"] = df[
     "Tanggal Pembukaan"
 ].apply(perbaiki_tanggal_1970)
 
-
-# =========================
 # CEK HASIL PERBAIKAN
-# =========================
-
 jumlah_1970_setelah = (
     df["Tanggal Pembukaan"].notna()
     & (df["Tanggal Pembukaan"].dt.year == 1970)
@@ -111,11 +78,7 @@ jumlah_missing = df[
     "Tanggal Pembukaan"
 ].isna().sum()
 
-
-# =========================
 # CEK PERIODE PENELITIAN
-# =========================
-
 tanggal_min = pd.Timestamp("2022-01-01")
 tanggal_max = pd.Timestamp("2024-12-31")
 
@@ -129,11 +92,7 @@ mask_luar_periode = (
 
 jumlah_luar_periode = mask_luar_periode.sum()
 
-
-# =========================
 # HASIL
-# =========================
-
 print()
 print("HASIL PERBAIKAN")
 print("----------------------------------------")
@@ -169,11 +128,7 @@ print(
     f"{df['Tanggal Pembukaan'].max()}"
 )
 
-
-# =========================
 # SIMPAN
-# =========================
-
 OUTPUT_FILE.parent.mkdir(
     parents=True,
     exist_ok=True
