@@ -748,9 +748,9 @@ def make_scatter_chart(data, cluster_column):
             y=1.12,
             xanchor="center",
             x=0.5,
-            font=dict(size=8),
+            font=dict(size=7),
             title=None,
-            entrywidth=62,
+            entrywidth=22.5,
             entrywidthmode="pixels",
         ),
         xaxis=dict(
@@ -1061,13 +1061,13 @@ for column, (method_name, silhouette, dbi, card_key) in zip(
                 evaluation_card(
                     "Silhouette Score",
                     format_score(silhouette),
-                    "Semakin mendekati 1 semakin baik",
+                    "Tingkat separasi cluster",
                 )
             with score_columns[1]:
                 evaluation_card(
-                    "Davies-Bouldin Index (DBI)",
+                    "Davies-Bouldin Index",
                     format_score(dbi),
-                    "Semakin kecil semakin baik",
+                    "Tingkat dispersi cluster",
                 )
 
 
@@ -1126,12 +1126,6 @@ if can_access_manager_features:
             comparison_display,
             use_container_width=True,
             hide_index=True,
-        )
-        st.caption(
-            "Nomor cluster pada setiap algoritma merupakan label hasil pengelompokan "
-            "masing-masing metode. Cluster 1 pada satu metode tidak otomatis setara "
-            "dengan Cluster 1 pada metode lainnya. Oleh karena itu, perbandingan kualitas "
-            "metode dilihat melalui Silhouette Score dan DBI."
         )
 
     # Ringkasan profil setiap metode
