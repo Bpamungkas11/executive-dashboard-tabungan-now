@@ -19,10 +19,7 @@ from sklearn.metrics import (
 )
 from utils import get_campaign_clustering_data
 
-
-# ============================================================
 # KONFIGURASI HALAMAN DAN STYLE
-# ============================================================
 st.markdown(
     """
     <style>
@@ -258,10 +255,7 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-
-# ============================================================
 # PEMERIKSAAN HAK AKSES
-# ============================================================
 current_user = st.session_state.get("user", {})
 role = current_user.get("role")
 
@@ -275,10 +269,7 @@ if role not in ("Admin", "Manager", "Staff"):
 
 can_access_manager_features = role in ("Admin", "Manager")
 
-
-# ============================================================
 # PARAMETER DAN PENGAMBILAN DATA
-# ============================================================
 RANDOM_STATE = 42
 SAMPLE_SIZE = 10
 N_SAMPLES = 5
@@ -346,10 +337,7 @@ if df["Nama_Campaign"].duplicated().any():
     )
     st.stop()
 
-
-# ============================================================
 # NORMALISASI FITUR
-# ============================================================
 X_original = df[FEATURE_COLUMNS].copy()
 scaler = MinMaxScaler()
 X_scaled = scaler.fit_transform(X_original)
@@ -361,10 +349,7 @@ df_scaled = pd.DataFrame(
 X = df_scaled.to_numpy(dtype=float)
 campaign_names = df["Nama_Campaign"].tolist()
 
-
-# ============================================================
 # ELBOW METHOD
-# ============================================================
 k_values = list(range(2, min(MAX_K + 1, len(X))))
 
 if len(k_values) < 2:
@@ -442,10 +427,7 @@ fig_elbow.update_layout(
     margin=dict(l=20, r=20, t=35, b=20),
 )
 
-
-# ============================================================
 # FUNGSI EVALUASI DAN ALGORITMA PAM
-# ============================================================
 def evaluate_clustering(X_data, labels):
     unique_labels = np.unique(labels)
     if len(unique_labels) < 2 or len(unique_labels) >= len(X_data):
@@ -506,10 +488,7 @@ def pam_optimize_medoids(
 
     return medoids, current_cost
 
-
-# ============================================================
 # IMPLEMENTASI K-MEANS
-# ============================================================
 kmeans_model = KMeans(
     n_clusters=K_OPTIMAL,
     random_state=RANDOM_STATE,
@@ -523,10 +502,7 @@ df_kmeans["Cluster_KMeans"] = kmeans_labels + 1
 
 kmeans_silhouette, kmeans_dbi = evaluate_clustering(X, kmeans_labels)
 
-
-# ============================================================
 # IMPLEMENTASI K-MEDOIDS (PAM PADA SELURUH DATA)
-# ============================================================
 full_distance_matrix = pairwise_distances(X, metric="euclidean")
 rng_kmedoids = np.random.default_rng(RANDOM_STATE)
 
@@ -565,10 +541,7 @@ kmedoids_campaigns = [
     campaign_names[index] for index in best_kmedoids_indices
 ]
 
-
-# ============================================================
 # IMPLEMENTASI CLARA
-# ============================================================
 if SAMPLE_SIZE <= K_OPTIMAL:
     st.error("Ukuran sampel harus lebih besar daripada jumlah cluster.")
     st.stop()
@@ -639,10 +612,7 @@ clara_medoids_campaigns = [
     campaign_names[index] for index in best_medoids_global
 ]
 
-
-# ============================================================
 # FUNGSI TAMPILAN
-# ============================================================
 CLUSTER_COLOR_LIST = [
     "#4C8DFF",
     "#FFB85C",
@@ -874,10 +844,7 @@ def evaluation_card(label, value, caption):
 def format_score(value):
     return "Tidak tersedia" if pd.isna(value) else f"{value:.2f}".replace(".", ",")
 
-
-# ============================================================
 # RINGKASAN UTAMA DAN PILIHAN GRAFIK ELBOW
-# ============================================================
 metric_columns = st.columns(4, gap="medium")
 
 with metric_columns[0]:
@@ -926,10 +893,7 @@ if selected_method:
 
 st.markdown("<div style='height: 8px'></div>", unsafe_allow_html=True)
 
-
-# ============================================================
 # VISUALISASI DISTRIBUSI - TIGA METODE
-# ============================================================
 method_results = [
     (
         "K-Means",
@@ -970,10 +934,7 @@ for column, (method_name, data, cluster_column, card_key, subtitle) in zip(
                 config={"displayModeBar": False},
             )
 
-
-# ============================================================
 # VISUALISASI SCATTER - TIGA METODE
-# ============================================================
 scatter_cards = [
     ("K-Means", df_kmeans, "Cluster_KMeans", "card_scatter_kmeans"),
     ("CLARA", df_clara, "Cluster_CLARA", "card_scatter_clara"),
@@ -996,10 +957,7 @@ for column, (method_name, data, cluster_column, card_key) in zip(
                 config={"displayModeBar": False},
             )
 
-
-# ============================================================
 # PROFIL KARAKTERISTIK CLUSTER - TIGA METODE
-# ============================================================
 profile_cards = [
     (
         "K-Means",
@@ -1039,10 +997,7 @@ for column, (method_name, data, cluster_column, card_key, subtitle) in zip(
                 unsafe_allow_html=True,
             )
 
-
-# ============================================================
 # EVALUASI - TIGA METODE
-# ============================================================
 evaluation_results = [
     ("K-Means", kmeans_silhouette, kmeans_dbi, "card_eval_kmeans"),
     ("CLARA", clara_silhouette, clara_dbi, "card_eval_clara"),
@@ -1070,10 +1025,7 @@ for column, (method_name, silhouette, dbi, card_key) in zip(
                     "Tingkat dispersi cluster",
                 )
 
-
-# ============================================================
 # FITUR TAMBAHAN ADMIN DAN MANAGER
-# ============================================================
 if can_access_manager_features:
     st.markdown("<div style='height: 12px'></div>", unsafe_allow_html=True)
     st.markdown(
